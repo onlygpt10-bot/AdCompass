@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="bn"><head><meta charset="utf-8">
+<title>AdCompass ভর্তি ২০২৬–২৭</title>
+<meta name="claude:search" content="বাংলাদেশের পাবলিক বিশ্ববিদ্যালয় ভর্তি পরীক্ষার তারিখ ও আবেদনের শেষ দিন দেখার অ্যাপ। Admission exam calendar with deadlines, a personal list, date clash warnings and admin-approved updates.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@500;700&family=Hind+Siliguri:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#f3f6f5;--card:#fff;--ink:#14263a;--mute:#5b6b7a;--line:#d8e1df;--go:#0b6e4f;--hot:#b4461b;box-sizing:border-box;padding-top:env(safe-area-inset-top,0);padding-bottom:env(safe-area-inset-bottom,0)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#0f1a24;--card:#182633;--ink:#e8eff2;--mute:#9db0bd;--line:#2b3d4c;--go:#4cc79c;--hot:#ff9b6b}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0f1a24;--card:#182633;--ink:#e8eff2;--mute:#9db0bd;--line:#2b3d4c;--go:#4cc79c;--hot:#ff9b6b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 'Hind Siliguri',sans-serif}
+main{max-width:620px;margin:auto;padding:16px}
+h1{font:700 28px/1.2 'Anek Bangla',sans-serif;margin:4px 0}
+p{margin:4px 0}small,.m{color:var(--mute);font-size:14px}
+nav{display:flex;gap:4px;position:sticky;top:env(safe-area-inset-top,0);background:var(--bg);padding:10px 0;overflow-x:auto;z-index:2}
+button,select,input{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:7px 12px}
+button{cursor:pointer;white-space:nowrap}button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.row{display:flex;gap:12px;background:var(--card);border-bottom:1px solid var(--line);padding:12px}
+.leaf{flex:0 0 62px;text-align:center;border-top:4px solid var(--go);font:700 26px/1.15 'Anek Bangla',sans-serif;padding-top:4px}
+.leaf span{display:block;font-size:13px;font-weight:500}.hot .leaf{border-color:var(--hot)}.hot em{color:var(--hot)}
+em{font-style:normal;font-weight:600;color:var(--go)}.grow{flex:1;min-width:0}
+.star{align-self:start;border:0;font-size:22px;padding:0 6px}
+.warn{color:var(--hot);font-size:14px}a{color:var(--go)}
+form{display:grid;gap:8px;margin-top:8px}
+.tag{display:inline-block;font-size:13px;font-weight:600;border:1px solid;border-radius:5px;padding:0 7px;margin:3px 5px 3px 0}.on{color:var(--go)}.off{color:var(--mute)}.res{background:var(--go);color:var(--card);border-color:var(--go)}
+.chips{display:flex;flex-wrap:wrap;gap:4px;margin:4px 0 8px}
+</style></head><body><main>
+<h1>AdCompass ভর্তি ২০২৬–২৭</h1>
+<p class="m" id="today"></p>
+<nav id="nav"></nav>
+<div id="view"></div>
+<p class="m">তথ্য সংকলন: ২৩ ডিসেম্বর ২০২৬। আবেদনের আগে অফিশিয়াল বিজ্ঞপ্তি মিলিয়ে নিন।</p>
+</main>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+// id|নাম|আবেদন শুরু|শেষ|ইউনিট:তারিখ[~শেষ তারিখ];...|নোট|সাইট
+const RAW=`du|ঢাকা বিশ্ববিদ্যালয়|11-11|11-25|IBA:12-05;বিজ্ঞান:12-12;কলা, আইন ও সমাজবিজ্ঞান:12-19;চারুকলা:12-22;ব্যবসায় শিক্ষা:12-26||admission.eis.du.ac.bd
+ru|রাজশাহী বিশ্ববিদ্যালয়|11-15|11-30|B:02-12;C:02-13;A:02-20||admission.ru.ac.bd
+ju|জাহাঙ্গীরনগর বিশ্ববিদ্যালয়|11-22|12-18|D:01-10~01-11;E:01-11;A:01-12~01-13;IBA:01-12;C1 MCQ:01-13;B:01-14;C:01-17~01-18;C1 ব্যবহারিক:01-19~01-21|শিফট ও সময় প্রবেশপত্রে দেখুন।|ju-admission.org
+jnu|জগন্নাথ বিশ্ববিদ্যালয়|11-25|12-10|A:01-01;E:01-08;B:01-15;C:01-22;D:01-23||admission.jnu.ac.bd
+cu|চট্টগ্রাম বিশ্ববিদ্যালয়|12-10|01-10|C:01-29;A:01-30;B1:02-03;B2:02-04;B:02-05;D:02-06;D1:02-08|ফি জমা ১২ জানুয়ারি পর্যন্ত।|admission.cu.ac.bd
+ku|খুলনা বিশ্ববিদ্যালয়|12-10|01-10|A ও B:02-04;C ও D:02-05||admission.ku.ac.bd
+sust|শাবিপ্রবি (SUST)|12-20|01-02|A:01-17;B:01-18||admission.sust.edu.bd
+cou|কুমিল্লা বিশ্ববিদ্যালয়|12-15|12-31|A:02-05;B:02-06;C:02-07||cou.ac.bd
+hstu|হাজী দানেশ (HSTU)|12-29|01-15|A–E:02-02~02-05|আবেদন শুরু ২৩ না ২৯ ডিসেম্বর, দুই রকম তথ্য আছে। ইউনিটভিত্তিক দিন বাকি।|hstu.ac.bd
+gst|GST গুচ্ছ (২৩টি)|11-15|01-15|C:03-19;B:03-20;A:03-21;আর্কিটেকচার:03-27|A ইউনিটের তারিখ নিয়ে অসঙ্গতি আছে।|gstadmission.ac.bd
+agri|কৃষি গুচ্ছ (৯টি)|11-25|12-15|সমন্বিত:01-02||acas.edu.bd
+buet|BUET|11-21|01-07|ভর্তি পরীক্ষা:01-16|শেষ দিন বিকেল ৩টা পর্যন্ত।|admission.buet.ac.bd
+kuet|KUET|11-10|12-10|KA ও KHA:01-08||admission.kuet.ac.bd
+cuet|CUET|||ভর্তি পরীক্ষা:01-23|আবেদনের তারিখ প্রকাশ হয়নি।|www.cuet.ac.bd
+ruet|RUET|12-12|01-03|KA ও KHA:01-28|বিজ্ঞপ্তিভেদে শেষ দিন ৩ বা ৭ জানুয়ারি। ৩ তারিখ ধরুন।|admission.ruet.ac.bd
+butex|BUTEX|12-01|01-10|ভর্তি পরীক্ষা:01-29||www.butex.edu.bd
+mist|MIST|12-21|01-14|C:02-05;A, B ও D:02-06||admission.mist.ac.bd
+bup|BUP|12-01|01-05|FASS:01-16;FST, FET ও FSSS:01-22;FMS (Pharmacy):01-22;FBS:01-23|Pharmacy ২২ না ২৩ জানুয়ারি, যাচাই করুন।|admission.bup.edu.bd
+bmu|মেরিটাইম বিশ্ববিদ্যালয়|12-05|12-31|সব প্রোগ্রাম:01-29~01-30||applyonline.bmu.edu.bd
+med|MBBS ও BDS|11-25|12-03|ভর্তি পরীক্ষা:12-18|ভর্তি ৩–১০ জানুয়ারি।|
+afmc|AFMC|||ভর্তি পরীক্ষা:01-15||afmc.edu.bd
+aaub|Aviation (AAUB)|||BSc:|তারিখ ঘোষণা হয়নি।|
+nu|জাতীয় বিশ্ববিদ্যালয়|||অনার্স:|তারিখ নিশ্চিত হয়নি।|`;
+const iso=s=>s?(s>='09'?'2026-':'2027-')+s:'';
+const U=RAW.split('\n').map(l=>{const [id,n,s,e,x,note,url]=l.split('|');return{id,n,s:iso(s),e:iso(e),x:x.split(';').map(p=>{const [u,d]=p.split(':'),[a,b]=(d||'').split('~');return{u,d:iso(a),to:iso(b)}}),note,url}});
+const $=id=>document.getElementById(id),E=(t,c,x)=>{const n=document.createElement(t);if(c)n.className=c;if(x!=null)n.textContent=x;return n};
+const M=['জানু','ফেব্রু','মার্চ','','','','','','সেপ্টে','অক্টো','নভে','ডিসে'],bn=n=>Number(n).toLocaleString('bn-BD',{useGrouping:false});
+const day=d=>d?bn(d.slice(8))+' '+M[+d.slice(5,7)-1]:'অঘোষিত';
+const today=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Dhaka'}).format(new Date());
+const left=d=>Math.round((Date.parse(d)-Date.parse(today))/864e5);
+const when=n=>n===0?'আজ':n===1?'আগামীকাল':bn(n)+' দিন বাকি';
+let mine=[];try{mine=JSON.parse(localStorage.getItem('mine'))||[]}catch(e){}
+U.find(u=>u.id==='med').x[0].r='2026-12-20';
+function status(u){const a=!u.e?['আবেদন অঘোষিত','off']:u.s&&left(u.s)>0?['আবেদন শুরু হয়নি','off']:left(u.e)>=0?['আবেদন চলছে','on']:['আবেদন শেষ','off'];
+const d=u.x.filter(x=>x.d),past=d.filter(x=>left(x.to||x.d)<0).length;
+const b=!d.length?['পরীক্ষার তারিখ অঘোষিত','off']:past===d.length?['পরীক্ষা শেষ','off']:past?['কিছু পরীক্ষা বাকি','on']:['পরীক্ষা বাকি','on'];
+const n=u.x.filter(x=>x.r&&left(x.r)<=0).length;
+return n?[a,b,[n===u.x.length?'রেজাল্ট দিয়েছে':'কিছু রেজাল্ট দিয়েছে','res']]:[a,b]}
+const tags=u=>{const p=E('div');status(u).forEach(([t,c])=>p.append(E('span','tag '+c,t==='আবেদন চলছে'?t+', শেষ '+day(u.e)+' ('+when(left(u.e))+')':t)));return p};
+const FILTERS=['সব','আবেদন চলছে','আবেদন শেষ','পরীক্ষা বাকি','পরীক্ষা শেষ','রেজাল্ট দিয়েছে'];let filter='সব';
+let tab='exam',db=null,admin=false,ups={},subs=[],msg='';
+// অনুমোদিত আপডেট মূল তথ্যের ওপর বসে
+function data(){return U.map(u=>{const c={...u,x:u.x.map(x=>({...x}))};Object.values(ups).filter(p=>p.uni===u.id).sort((a,b)=>a.at-b.at).forEach(p=>{if(p.field==='s'||p.field==='e')c[p.field]=p.value;else if(p.field.startsWith('r:')){const x=c.x.find(x=>x.u===p.field.slice(2));if(x)x.r=p.value}else{const x=c.x.find(x=>x.u===p.field);if(x){x.d=p.value;x.to=''}}});return c})}
+function row(u,d,title,sub,hot){const r=E('div','row'+(hot?' hot':'')),l=E('div','leaf',d?bn(d.slice(8)):'?');l.append(E('span','',d?M[+d.slice(5,7)-1]:''));
+const g=E('div','grow');g.append(E('b','',title),E('p','m',sub),tags(u));if(d)g.append(E('em','',when(left(d))));
+const b=E('button','star',mine.includes(u.id)?'★':'☆');b.setAttribute('aria-label','আমার তালিকা');b.onclick=()=>{mine=mine.includes(u.id)?mine.filter(i=>i!==u.id):[...mine,u.id];try{localStorage.setItem('mine',JSON.stringify(mine))}catch(e){}draw()};
+r.append(l,g,b);return r}
+function exams(list){return list.flatMap(u=>u.x.filter(x=>x.d&&left(x.to||x.d)>=0).map(x=>({u,x}))).sort((a,b)=>a.x.d.localeCompare(b.x.d))}
+const examRow=({u,x})=>row(u,x.d,u.n,x.u+(x.to?' ('+day(x.d)+' – '+day(x.to)+')':''));
+const CAT={'সব ধরন':'','ভার্সিটি':'du ru ju jnu cu ku sust cou hstu bup nu','ইঞ্জিনিয়ারিং':'buet kuet cuet ruet butex mist','মেডিকেল':'med afmc','কৃষি':'agri','GST গুচ্ছ':'gst','অন্যান্য':'bmu aaub'};let cat='সব ধরন';
+function draw(){
+const tabs=[['exam','পরীক্ষা'],['apply','আবেদন'],['mine','আমার'],['all','সব'],['edit',admin?'অ্যাডমিন':'ভুল জানান']];
+$('nav').replaceChildren(...tabs.map(([k,t])=>{const b=E('button','',t);b.setAttribute('aria-pressed',tab===k);b.onclick=()=>{tab=k;msg='';draw()};return b}));
+const v=$('view'),D=data();v.replaceChildren();
+const L=D.filter(u=>!CAT[cat]||CAT[cat].split(' ').includes(u.id));
+if(['exam','apply','all'].includes(tab)){const c=E('div','chips');Object.keys(CAT).forEach(t=>{const b=E('button','',t);b.setAttribute('aria-pressed',cat===t);b.onclick=()=>{cat=t;draw()};c.append(b)});v.append(c)}
+if(tab==='exam')v.append(...exams(L).map(examRow));
+if(tab==='apply')L.filter(u=>u.e&&left(u.e)>=0).sort((a,b)=>a.e.localeCompare(b.e)).forEach(u=>v.append(row(u,u.e,u.n,left(u.s)>0?'আবেদন শুরু '+day(u.s):'আবেদন চলছে, শেষ '+day(u.e),left(u.e)<=10)));
+if(tab==='mine'){const m=D.filter(u=>mine.includes(u.id)),ex=exams(m);
+if(!m.length)v.append(E('p','','যেগুলোতে পরীক্ষা দেবেন, সেগুলোর ☆ চাপুন।'));
+const seen=new Set();ex.forEach((a,i)=>ex.slice(i+1).forEach(b=>{if(a.u.id!==b.u.id&&a.x.d<=(b.x.to||b.x.d)&&b.x.d<=(a.x.to||a.x.d)){const t='তারিখ মিলে যাচ্ছে: '+a.u.n+' ('+a.x.u+') ও '+b.u.n+' ('+b.x.u+'), '+day(b.x.d);if(!seen.has(t)){seen.add(t);v.append(E('p','warn',t))}}}));
+v.append(...ex.map(examRow))}
+if(tab==='all'){const c=E('div','chips');FILTERS.forEach(t=>{const b=E('button','',t);b.setAttribute('aria-pressed',filter===t);b.onclick=()=>{filter=t;draw()};c.append(b)});v.append(c)}
+if(tab==='all')L.filter(u=>filter==='সব'||status(u).some(s=>s[0]===filter)).forEach(u=>{const c=E('div','row'),g=E('div','grow');g.append(E('b','',u.n),tags(u),E('p','m','আবেদন: '+day(u.s)+' – '+day(u.e)));u.x.forEach(x=>g.append(E('p','',x.u+': '+day(x.d)+(x.to?' – '+day(x.to):'')+(x.d&&left(x.to||x.d)<0?' (শেষ)':'')+(x.r&&left(x.r)<=0?' · রেজাল্ট '+day(x.r):''))));if(u.note)g.append(E('p','warn',u.note));if(u.url){const a=E('a','',u.url);a.href='https://'+u.url;a.target='_blank';g.append(a)}c.append(g);v.append(c)});
+if(tab==='edit')editView(v,D)}
+function editView(v,D){
+if(!db){v.append(E('p','','আপডেট ব্যবস্থা এখন পাওয়া যাচ্ছে না। ইন্টারনেট দেখে পেজটি আবার খুলুন।'));return}
+const f=E('form'),uni=E('select'),field=E('select'),val=E('input');val.type='date';val.required=true;
+D.forEach(u=>uni.add(new Option(u.n,u.id)));
+const fill=()=>{const u=D.find(u=>u.id===uni.value);field.replaceChildren(new Option('আবেদন শেষ','e'),new Option('আবেদন শুরু','s'),...u.x.map(x=>new Option('পরীক্ষা: '+x.u,x.u)),...u.x.map(x=>new Option('রেজাল্ট: '+x.u,'r:'+x.u)))};uni.onchange=fill;fill();
+f.append(uni,field,val,E('button','',admin?'আপডেট প্রকাশ করুন':'অ্যাডমিনের কাছে পাঠান'));
+f.onsubmit=async ev=>{ev.preventDefault();const p={uni:uni.value,field:field.value,value:val.value,at:Date.now()};try{await db.collection(admin?'updates':'suggestions').doc('p'+p.at+Math.random().toString(36).slice(2,7)).set(p);msg=admin?'প্রকাশ হয়েছে।':'পাঠানো হয়েছে। অনুমোদন পেলে সবাই দেখবে।'}catch(e){msg='সংরক্ষণ হয়নি। লেখার অনুমতি আছে কি না দেখুন।'}draw()};
+v.append(f,E('p','',msg));const lb=E('button','',admin?'লগ আউট':'অ্যাডমিন লগইন');lb.onclick=admin?()=>firebase.auth().signOut():login;v.append(lb);
+if(admin){v.append(E('b','','অনুমোদনের অপেক্ষায়: '+bn(subs.length)));
+subs.forEach(s=>{const u=U.find(u=>u.id===s.uni);if(!u)return;const r=E('div','row'),g=E('div','grow',u.n+' · '+({s:'আবেদন শুরু',e:'আবেদন শেষ'}[s.field]||s.field.replace('r:','রেজাল্ট: '))+' → '+s.value);
+const act=ok=>async()=>{try{if(ok)await db.collection('updates').doc(s.key).set({uni:s.uni,field:s.field,value:s.value,at:Date.now()});await db.collection('suggestions').doc(s.key).delete()}catch(e){msg='কাজটি হয়নি, আবার চেষ্টা করুন।';draw()}};
+const y=E('button','','অনুমোদন'),n=E('button','','বাতিল');y.onclick=act(true);n.onclick=act(false);r.append(g,y,n);v.append(r)})}}
+$('today').textContent='আজ '+day(today);draw();
+const firebaseConfig={apiKey:"AIzaSyCx7198HVvUE6TXEp9DGkB4NECJY88yT2M",authDomain:"adcompass-ae535.firebaseapp.com",projectId:"adcompass-ae535",storageBucket:"adcompass-ae535.firebasestorage.app",messagingSenderId:"330623503861",appId:"1:330623503861:web:ca03b57233f756a4d864bc"};
+const login=()=>firebase.auth().signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(e=>{msg='লগইন হয়নি: '+e.code;draw()});
+(()=>{if(!window.firebase)return;firebase.initializeApp(firebaseConfig);db=firebase.firestore();db.enablePersistence().catch(()=>{});
+const ok=x=>/^\d{4}-\d\d-\d\d$/.test(x.value);let stop;
+db.collection('updates').onSnapshot(q=>{ups={};q.docs.forEach(d=>{const x=d.data();if(ok(x))ups[d.id]=x});if(tab!=='edit')draw()});
+firebase.auth().onAuthStateChanged(async user=>{if(stop)stop();stop=null;admin=false;subs=[];
+if(user){try{await db.doc('admincheck/x').get({source:'server'});admin=true}catch(e){msg='এই অ্যাকাউন্টটি অ্যাডমিন নয়।'}}
+if(admin){msg='';stop=db.collection('suggestions').onSnapshot(q=>{subs=q.docs.map(d=>({...d.data(),key:d.id})).filter(ok);if(tab==='edit')draw()})}draw()});
+draw()})();
+</script></body></html>
